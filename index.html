@@ -2,12 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Putty Patrol</title>
-<meta name="claude:search" content="Putty Patrol is a 3D first-person shooter in an autumn forest with open fields. You play a ranger tracking deer hunters by radar and splatting their rifles with putty to jam them before they shoot the deer. Plays with keyboard and mouse or on-screen touch controls. Low-poly woodland scene with blaze-orange hunters, grazing deer, and a pink putty launcher; a non-lethal FPS hunting game.">
+<meta name="claude:search" content="Putty Patrol is a 3D first-person shooter in an autumn forest with open fields. You play an animal rights vigilante tracking deer hunters by radar and splatting their rifles with putty to jam them before they shoot the deer. Plays with keyboard and mouse or on-screen touch controls. Low-poly woodland scene with blaze-orange hunters, grazing deer, and a pink putty launcher; a non-lethal FPS hunting game.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: playful, outdoorsy, a ranger's field kit with a prank in it.
-   IDEA: a national-forest trail sign crossed with a toy blaster box.
+/* VOICE: playful, outdoorsy, a scrappy vigilante's homemade kit with a prank in it.
+   IDEA: a hand-routed trail sign crossed with a toy blaster box.
    PICTURE: the live 3D autumn forest itself, always behind every screen.
    COLOUR and TYPE: deep pine ground, blaze orange for hunters, putty pink for you; Alfa Slab One like routed wood signs + Barlow.
    LAYOUT: full-bleed game; HUD plates in the corners, radar bottom-left, menus as one sign panel at left. */
@@ -85,18 +85,18 @@ h3{font:20px 'Alfa Slab One',Georgia,serif;margin:0 0 10px}.tk{font:700 13px Bar
   <button class="tb" id="tFire">Fire</button><button class="tb" id="tJump">Jump</button><button class="tb" id="tReload">Reload</button></div>
 <div id="menu" class="ov hide"><div class="card">
   <h1>Putty Patrol</h1>
-  <p class="tag">Opening day. The hunters are creeping through the woods toward the herd. You're the ranger with a putty launcher: track each one down and gum up their rifle before they take the shot.</p>
+  <p class="tag">Opening day. The hunters are creeping through the woods toward the herd. Nobody deputized you, but somebody has to stop them. You're an animal rights vigilante with a homemade putty launcher: track each hunter down and gum up their rifle before they take the shot.</p>
   <ul>
     <li>The radar shows hunters in <b style="color:var(--blaze)">orange</b> and deer in tan. A <b style="color:var(--red)">red !</b> means a hunter is aiming. Run.</li>
     <li>One splat on the rifle jams it. Body hits take two.</li>
-    <li>Lose five deer in one wave and the season is over. The count resets each wave.</li>
+    <li>Lose five deer in one wave and the hunters win. The count resets each wave.</li>
   </ul>
   <div class="keys">
     <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span><span>Move · hold <kbd>Shift</kbd> to sprint, or to turn with <kbd>←</kbd><kbd>→</kbd></span>
     <span><kbd>Space</kbd></span><span>Fire putty (or click) · <kbd>Mouse</kbd> look</span>
     <span><kbd>Enter</kbd></span><span>Pause and see all controls · <kbd>R</kbd> reload · <kbd>J</kbd> jump</span>
   </div>
-  <button id="start">Start patrol</button>
+  <button id="start">Head into the woods</button>
   <p class="note kbnote">Keyboard and mouse, or touch. If the mouse can't be captured, drag to look and click to fire.</p>
   <p class="tag tnote">Touch: drag the left side to move (push all the way to sprint), drag the right side to look, hold the pink button to fire. The II button pauses and shows the controls.</p>
 </div></div>
@@ -120,10 +120,10 @@ h3{font:20px 'Alfa Slab One',Georgia,serif;margin:0 0 10px}.tk{font:700 13px Bar
     <span class="tk">II</span><span>Pause</span>
   </div>
   <p class="note">Radar: orange = hunter, red ring = aiming, pink = jammed, tan = deer. Arrows on the edge point to hunters out of range, with their distance.</p>
-  <div class="btns"><button id="resume">Resume patrol</button><button id="quit" class="ghost">Quit to menu</button></div></div></div>
-<div id="over" class="ov hide"><div class="card"><h2 id="overT">Season over</h2><p class="tag" id="overP"></p>
+  <div class="btns"><button id="resume">Back to the woods</button><button id="quit" class="ghost">Quit to menu</button></div></div></div>
+<div id="over" class="ov hide"><div class="card"><h2 id="overT">The hunters won this one</h2><p class="tag" id="overP"></p>
   <div class="stats"><div><div class="k">Score</div><div class="v" id="sS">0</div></div><div><div class="k">Rifles jammed</div><div class="v" id="sJ">0</div></div><div><div class="k">Waves cleared</div><div class="v" id="sW">0</div></div></div>
-  <button id="again">Patrol again</button></div></div>
+  <button id="again">Strike again</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -259,7 +259,8 @@ const pm=()=>PUTTY[Math.floor(Math.random()*3)];
 
 // view-model launcher
 const gun=new THREE.Group();camera.add(gun);gun.position.set(.3,-.28,-.55);
-{const T=0x2f7366,B=0x1d2b26;const b=new THREE.Mesh(new THREE.BoxGeometry(.13,.14,.48),mat(T));gun.add(b);
+{const T=0x55602f,B=0x1d2b26;const b=new THREE.Mesh(new THREE.BoxGeometry(.13,.14,.48),mat(T));gun.add(b);
+ for(const z of[-.14,.12]){const tp=new THREE.Mesh(new THREE.BoxGeometry(.145,.155,.06),mat(0xa9aaa4));tp.position.z=z;tp.rotation.z=.04;gun.add(tp);}
  const br=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.3,10),mat(B));br.rotation.x=Math.PI/2;br.position.set(0,.01,-.36);gun.add(br);
  const tip=new THREE.Mesh(new THREE.TorusGeometry(.055,.018,6,12),PUTTY[0]);tip.position.set(0,.01,-.51);gun.add(tip);
  const hop=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),new THREE.MeshPhongMaterial({color:0xff5fa8,shininess:90,transparent:true,opacity:.92}));hop.position.set(0,.11,.04);hop.scale.set(1,.8,1.3);gun.add(hop);
@@ -357,14 +358,14 @@ function splat(pos,ground){const m=new THREE.Mesh(puttyGeo,pm());m.position.copy
 function stick(par,wp){const m=new THREE.Mesh(puttyGeo,pm());par.worldToLocal(m.position.copy(wp));m.scale.setScalar(R(1,1.5));par.add(m);}
 const tmp=new V3(),tmp2=new V3();
 function hitHunter(h,isGun,p){stick(isGun?h.rifle:h.g,p);h.hits+=isGun?2:1;sfx.splat();hitMark();
-  if(h.hits>=2){h.state='jammed';h.st=1.2;h.aimS.visible=false;h.jamS.visible=true;jams++;const pts=isGun?150:100;score+=pts;sfx.jam();say(isGun?'Clean jam!':'Rifle jammed!',`+${pts}`,1500);if(h.target)h.target=null;}
+  if(h.hits>=2){h.state='jammed';h.st=1.2;h.aimS.visible=false;h.jamS.visible=true;jams++;const pts=isGun?150:100;score+=pts;sfx.jam();say(isGun?['Clean jam!','Not today, pal','Hunt called off'][jams%3]:['Rifle jammed!','Gummed up!','Go home, buddy'][jams%3],`+${pts}`,1500);if(h.target)h.target=null;}
   else{h.state='startled';h.st=1.8;h.aimS.visible=false;sfx.hey();say('Splat!','One more hit jams that rifle',1300);}}
 function shoot(h){const d=h.target,p=h.g.position,dist=Math.hypot(p.x-P.x,p.z-P.z);sfx.rifle(dist);h.flash.visible=true;h.flashT=.07;h.aimS.visible=false;
   if(d&&!d.dead){d.dead=true;d.state='dead';d.t=0;lost++;say('A deer went down',`${lost} of ${LOSE} lost`,2000);
     for(const o of deer)if(!o.dead&&Math.hypot(o.g.position.x-d.g.position.x,o.g.position.z-d.g.position.z)<60)flee(o,p.x,p.z);}
   h.target=null;h.state='stalk';h.cd=4;if(lost>=LOSE)setTimeout(gameOver,1200);}
 function gameOver(){if(state!=='play')return;state='over';firing=false;if(document.pointerLockElement)document.exitPointerLock();
-  $('overT').textContent='Season over';$('overP').textContent=`The hunters bagged ${LOSE} deer during wave ${wave}. The herd will remember your putty, though.`;
+  $('overT').textContent='The hunters won this one';$('overP').textContent=`They bagged ${LOSE} deer during wave ${wave}. Regroup, refill the putty and hit the woods again.`;
   $('sS').textContent=score;$('sJ').textContent=jams;$('sW').textContent=wave-1;show('over');}
 function flee(d,x,z){if(d.dead)return;const dx=d.g.position.x-x,dz=d.g.position.z-z,l=Math.hypot(dx,dz)||1;d.state='flee';d.fx=dx/l;d.fz=dz/l;d.t=R(3,5);}
 

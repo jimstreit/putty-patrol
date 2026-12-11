@@ -1,6 +1,6 @@
 # Putty Patrol
 
-A first-person browser game set in an autumn forest. Hunters are stalking the deer; you're the ranger with a putty launcher. Track them down on the radar and splat their rifles to jam them before they take the shot.
+A first-person browser game set in an autumn forest. Hunters are stalking the deer; you're an animal rights vigilante with a homemade putty launcher. Track them down on the radar and splat their rifles to jam them before they take the shot.
 
 **Play:** https://jimstreit.github.io/putty-patrol/
 
@@ -22,7 +22,7 @@ On phones and tablets: drag the left side to move, drag the right side to look, 
 
 - One splat on a rifle jams it; body hits take two.
 - A red **!** (and a red ring on the radar) means a hunter is aiming.
-- Lose five deer in one wave and the season is over. The count resets each wave.
+- Lose five deer in one wave and the hunters win. The count resets each wave.
 
 ## Tech
 
