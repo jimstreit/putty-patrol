@@ -58,7 +58,7 @@ button:focus-visible{outline:3px solid var(--bone);outline-offset:4px}
 .touch #radar{bottom:auto;top:84px;width:112px;height:112px}.touch .keys,.touch .kbnote{display:none}.touch .tnote{display:block}
 .tnote{display:none}.tkeys{display:none!important}.touch .tkeys{display:grid!important}
 h3{font:20px 'Alfa Slab One',Georgia,serif;margin:0 0 10px}.tk{font:700 13px Barlow,sans-serif;background:var(--putty);color:#2b0a1b;border-radius:999px;padding:3px 10px;white-space:nowrap;justify-self:start}
-#joy{position:absolute;left:28px;bottom:28px;width:128px;height:128px;margin:0;border-radius:50%;background:rgba(15,30,20,.45);border:2px solid rgba(246,238,223,.35);opacity:.7}
+#joy{position:absolute;pointer-events:none;left:max(28px,env(safe-area-inset-left));bottom:max(28px,env(safe-area-inset-bottom));width:128px;height:128px;margin:0;border-radius:50%;background:rgba(15,30,20,.45);border:2px solid rgba(246,238,223,.35);opacity:.7}
 #joy.on{opacity:1}#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(246,238,223,.85);box-shadow:0 3px 10px rgba(0,0,0,.4)}
 .tb{position:absolute;pointer-events:auto;display:grid;place-items:center;border-radius:50%;font:600 13px Barlow,sans-serif;color:var(--bone);background:rgba(15,30,20,.6);border:2px solid rgba(246,238,223,.35);padding:0;box-shadow:none;min-height:0}
 .tb:active,.tb.on{transform:scale(.94);background:rgba(15,30,20,.85)}
@@ -67,6 +67,13 @@ h3{font:20px 'Alfa Slab One',Georgia,serif;margin:0 0 10px}.tk{font:700 13px Bar
 #tJump{right:136px;bottom:30px;width:62px;height:62px}#tReload{right:118px;bottom:106px;width:56px;height:56px}
 #tPause{right:16px;top:84px;width:48px;height:48px;font:20px 'Alfa Slab One',Georgia,serif;letter-spacing:-1px}.touch #tPause{top:140px}
 @media(max-width:600px){.touch #tr .k{font-size:11px}.touch #msg{top:30%}}
+@media(max-width:360px){
+  #joy{left:12px;width:104px;height:104px}
+  #tJump{right:128px}
+}
+@media(max-height:355px){
+  .touch #radar{width:76px;height:76px;top:76px}
+}
 @media(prefers-reduced-motion:reduce){#warn{animation:none}}
 </style></head><body>
 <div id="load">Walking into the woods…</div>
@@ -98,7 +105,7 @@ h3{font:20px 'Alfa Slab One',Georgia,serif;margin:0 0 10px}.tk{font:700 13px Bar
   </div>
   <button id="start">Head into the woods</button>
   <p class="note kbnote">Move the mouse or slide one finger on the trackpad to aim. Press M to switch mouse modes. With a visible cursor, hold it near either side to keep turning.</p>
-  <p class="tag tnote">Touch: drag the left side to move (push all the way to sprint), drag the right side to look, hold the pink button to fire. The II button pauses and shows the controls.</p>
+  <p class="tag tnote">Use the bottom-left stick to move. Push to the edge to sprint. Swipe anywhere else to aim, tap to fire, or hold the pink button for continuous fire. Tap II to pause.</p>
 </div></div>
 <div id="pause" class="ov hide"><div class="card"><h2>Paused</h2><p class="tag">The hunters are waiting too.</p>
   <h3>Controls</h3>
@@ -113,8 +120,8 @@ h3{font:20px 'Alfa Slab One',Georgia,serif;margin:0 0 10px}.tk{font:700 13px Bar
     <span><kbd>Enter</kbd></span><span>Pause and resume · <kbd>Esc</kbd> or the <b>II</b> button also pause</span>
   </div>
   <div class="keys tkeys">
-    <span class="tk">Left side</span><span>Drag to move · push to the edge to sprint</span>
-    <span class="tk">Right side</span><span>Drag to look</span>
+    <span class="tk">Bottom left</span><span>Drag the stick to move · push to the edge to sprint</span>
+    <span class="tk">Play area</span><span>Swipe on either side to aim · tap to fire</span>
     <span class="tk">Fire</span><span>Hold to keep firing</span>
     <span class="tk">Jump · Reload</span><span>Next to Fire</span>
     <span class="tk">II</span><span>Pause</span>
@@ -844,7 +851,7 @@ function look(mx,my){
 document.addEventListener('mousemove',e=>{
   if(state!=='play'||e.sourceCapabilities?.firesTouchEvents)return;
   if(touchUI){
-    if(J.id!==null||LK.id!==null||tFire||keys.TouchJump)return;
+    if(J.id!==null||touches.size>0||tFire||keys.TouchJump)return;
     setTouch(false);
   }
   const relative=captured();
@@ -877,19 +884,81 @@ canvas.addEventListener('wheel',e=>{
   look(e.deltaX*scale,e.deltaY*scale);
 },{passive:false});
 /* touch */
-let touchUI=false,lastPT='mouse',tFire=false;const J={x:0,y:0,m:0,id:null,cx:0,cy:0},LK={id:null,x:0,y:0};
+let touchUI=false,lastPT='mouse',tFire=false;const J={x:0,y:0,m:0,id:null,cx:0,cy:0,range:0,travel:0};
 function setTouch(on){touchUI=on;resetMouse();if(on)releaseMouse();document.body.classList.toggle('touch',on);}
 try{setTouch(matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches);}catch(e){}
 addEventListener('pointerdown',e=>{lastPT=e.pointerType;if(e.pointerType==='touch'&&!touchUI)setTouch(true);else if(e.pointerType==='mouse'&&touchUI)setTouch(false);},true);
-const joy=$('joy'),knob=$('knob'),JR=56;
-function joyMove(x,y){let dx=x-J.cx,dy=y-J.cy;const l=Math.hypot(dx,dy);if(l>JR){dx*=JR/l;dy*=JR/l;}J.x=dx/JR;J.y=dy/JR;J.m=Math.min(1,l/JR);knob.style.transform=`translate(${dx}px,${dy}px)`;}
-function joyEnd(){J.id=null;J.x=J.y=J.m=0;knob.style.transform='';joy.classList.remove('on');joy.style.left='';joy.style.top='';joy.style.bottom='';}
-canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||state!=='play')return;e.preventDefault();
-  if(e.clientX<innerWidth*.45&&J.id===null){J.id=e.pointerId;J.cx=e.clientX;J.cy=e.clientY;joy.style.left=(e.clientX-64)+'px';joy.style.top=(e.clientY-64)+'px';joy.style.bottom='auto';joy.classList.add('on');joyMove(e.clientX,e.clientY);}
-  else if(LK.id===null){LK.id=e.pointerId;LK.x=e.clientX;LK.y=e.clientY;}});
-addEventListener('pointermove',e=>{if(e.pointerType!=='touch')return;if(e.pointerId===J.id)joyMove(e.clientX,e.clientY);else if(e.pointerId===LK.id){if(state==='play')look((e.clientX-LK.x)*1.7,(e.clientY-LK.y)*1.7);LK.x=e.clientX;LK.y=e.clientY;}});
-function tEnd(e){if(e.pointerType!=='touch')return;if(e.pointerId===J.id)joyEnd();if(e.pointerId===LK.id)LK.id=null;}
-addEventListener('pointerup',tEnd);addEventListener('pointercancel',tEnd);
+const joy=$('joy'),knob=$('knob');
+const touches=new Map();
+const TAP_MS=300,TAP_SLOP=9;
+let aimId=null;
+function joyMove(x,y){
+  const dx=x-J.cx,dy=y-J.cy;
+  const distance=Math.hypot(dx,dy);
+  J.m=Math.min(1,distance/J.range);
+  J.x=dx/Math.max(distance,J.range);
+  J.y=dy/Math.max(distance,J.range);
+  knob.style.transform=`translate(${J.x*J.travel}px,${J.y*J.travel}px)`;
+}
+function joyEnd(){
+  J.id=null;J.x=J.y=J.m=0;
+  knob.style.transform='';joy.classList.remove('on');
+}
+function clearTouches(){
+  joyEnd();touches.clear();aimId=null;
+  tFire=false;keys.TouchJump=false;
+}
+addEventListener('resize',clearTouches);
+canvas.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'||state!=='play')return;
+  e.preventDefault();
+  const {clientX:x,clientY:y,pointerId:id}=e;
+  // Decide once at touchdown. Crossing the stick boundary never switches roles.
+  const rect=joy.getBoundingClientRect();
+  const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+  const radius=Math.min(rect.width,rect.height)/2;
+  if(radius>0&&Math.hypot(x-cx,y-cy)<=radius){
+    if(J.id!==null)return;
+    Object.assign(J,{id,cx,cy,range:radius*.875,travel:Math.max(0,radius-knob.offsetWidth/2-2)});
+    joy.classList.add('on');joyMove(x,y);
+  }else{
+    touches.set(id,{x,y,start:e.timeStamp,dragging:false});
+  }
+  try{canvas.setPointerCapture(id);}catch(_){/* Window listeners still track the gesture. */}
+});
+function aimMove(e,t){
+  const dx=e.clientX-t.x,dy=e.clientY-t.y;
+  if(!t.dragging){
+    // Measure total displacement from the initial press, including slow swipes.
+    if(Math.hypot(dx,dy)<=TAP_SLOP)return;
+    t.dragging=true;
+  }
+  if(aimId===null)aimId=e.pointerId;
+  if(aimId===e.pointerId)look(dx*1.7,dy*1.7);
+  t.x=e.clientX;t.y=e.clientY;
+}
+addEventListener('pointermove',e=>{
+  if(e.pointerType!=='touch'||state!=='play')return;
+  if(e.pointerId===J.id){joyMove(e.clientX,e.clientY);return;}
+  const t=touches.get(e.pointerId);
+  if(t)aimMove(e,t);
+});
+function endTouch(e,released){
+  const id=e.pointerId;
+  if(id===J.id){joyEnd();return;}
+  const t=touches.get(id);
+  if(!t)return;
+  touches.delete(id);
+  if(released&&state==='play'){
+    // A fast swipe can reach pointerup before the first move event.
+    aimMove(e,t);
+    if(!t.dragging&&e.timeStamp-t.start<=TAP_MS)fire();
+  }
+  if(aimId===id)aimId=null;
+}
+addEventListener('pointerup',e=>endTouch(e,true));
+addEventListener('pointercancel',e=>endTouch(e,false));
+canvas.addEventListener('lostpointercapture',e=>endTouch(e,false));
 function hold(id,down,up){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId);}catch(_){}b.classList.add('on');down();});
   const off=()=>{b.classList.remove('on');up&&up();};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);b.addEventListener('contextmenu',e=>e.preventDefault());}
 hold('tFire',()=>{tFire=true;fire();},()=>{tFire=false;});
@@ -920,7 +989,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;
 addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;resetMouse();if(state==='play')pause();});
 function show(id){for(const o of['menu','pause','over'])$(o).classList.toggle('hide',o!==id);$('hud').classList.toggle('hide',id==='menu');$('touch').classList.toggle('hide',!!id);}
-function pause(){state='pause';resetMouse();releaseMouse();tFire=false;keys.Space=keys.TouchJump=false;joyEnd();LK.id=null;show('pause');}
+function pause(){state='pause';resetMouse();releaseMouse();keys.Space=false;clearTouches();show('pause');}
 $('start').onclick=()=>{initAudio();if(AC&&AC.resume)AC.resume();reset();state='play';show(null);if(document.activeElement)document.activeElement.blur();lock();};
 function resume(){if(AC&&AC.resume)AC.resume();state='play';show(null);if(document.activeElement)document.activeElement.blur();lock();}
 $('resume').onclick=resume;
@@ -943,7 +1012,7 @@ function shoot(h){const d=h.target,p=h.g.position,dist=Math.hypot(p.x-P.x,p.z-P.
   if(d&&!d.dead){d.dead=true;d.state='dead';d.t=0;lost++;say('A deer went down',`${lost} of ${LOSE} lost`,2000);
     for(const o of deer)if(!o.dead&&Math.hypot(o.g.position.x-d.g.position.x,o.g.position.z-d.g.position.z)<60)flee(o,p.x,p.z);}
   h.target=null;h.state='stalk';h.cd=4;if(lost>=LOSE)setTimeout(gameOver,1200);}
-function gameOver(){if(state!=='play')return;state='over';resetMouse();releaseMouse();
+function gameOver(){if(state!=='play')return;state='over';resetMouse();clearTouches();releaseMouse();
   $('overT').textContent='The hunters won this one';$('overP').textContent=`They bagged ${LOSE} deer during wave ${wave}. Regroup, refill the putty and hit the woods again.`;
   $('sS').textContent=score;$('sJ').textContent=jams;$('sW').textContent=wave-1;show('over');}
 function flee(d,x,z){if(d.dead)return;const dx=d.g.position.x-x,dz=d.g.position.z-z,l=Math.hypot(dx,dz)||1;d.state='flee';d.fx=dx/l;d.fz=dz/l;d.t=R(3,5);}
@@ -1027,4 +1096,3 @@ $('load').remove();show('menu');requestAnimationFrame(loop);
 }
 </script>
 </body></html>
-
